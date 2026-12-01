@@ -6,6 +6,17 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
+const projectValidation = [
+  body('title').trim().isLength({ min: 2, max: 150 }),
+  body('summary').trim().isLength({ min: 10, max: 500 }),
+  body('description').trim().isLength({ min: 10 }),
+  body('technology').trim().notEmpty()
+];
+
+function slugifyProjectTitle(title) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
 router.get('/', async (req, res, next) => {
   try {
     const canManage = req.session.user.role === 'admin' || req.session.user.role === 'moderator';
@@ -21,31 +32,21 @@ router.get('/', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.post('/projects', requireRole('admin'), [
-  body('title').trim().isLength({ min: 2, max: 150 }),
-  body('summary').trim().isLength({ min: 10, max: 500 }),
-  body('description').trim().isLength({ min: 10 }),
-  body('technology').trim().notEmpty()
-], async (req, res, next) => {
+router.post('/projects', requireRole('admin'), projectValidation, async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('error', { title: 'Invalid project', message: 'Please provide all required project fields.' });
   try {
-    const slug = req.body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = slugifyProjectTitle(req.body.title);
     await query('INSERT INTO projects (title, slug, summary, description, technology, project_url, featured) VALUES ($1, $2, $3, $4, $5, $6, $7)', [req.body.title, slug, req.body.summary, req.body.description, req.body.technology, req.body.projectUrl || null, req.body.featured === 'on']);
     res.redirect('/dashboard');
   } catch (error) { next(error); }
 });
 
-router.post('/projects/:id/update', requireRole('admin'), [
-  body('title').trim().isLength({ min: 2, max: 150 }),
-  body('summary').trim().isLength({ min: 10, max: 500 }),
-  body('description').trim().isLength({ min: 10 }),
-  body('technology').trim().notEmpty()
-], async (req, res, next) => {
+router.post('/projects/:id/update', requireRole('admin'), projectValidation, async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('error', { title: 'Invalid project', message: 'Please provide all required project fields.' });
   try {
-    const slug = req.body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = slugifyProjectTitle(req.body.title);
     await query(
       'UPDATE projects SET title = $1, slug = $2, summary = $3, description = $4, technology = $5, project_url = $6, featured = $7, updated_at = NOW() WHERE id = $8',
       [req.body.title, slug, req.body.summary, req.body.description, req.body.technology, req.body.projectUrl || null, req.body.featured === 'on', req.params.id]

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body, validationResult } from 'express-validator';
 import { query } from '../db/pool.js';
+import { emailValidator } from '../middleware/validation.js';
 
 const router = Router();
 
@@ -50,7 +51,7 @@ router.get('/contact', (req, res) => res.render('contact', { title: 'Contact', e
 
 router.post('/contact', [
   body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Name is required.'),
-  body('email').trim().isEmail().withMessage('Enter a valid email address.').normalizeEmail(),
+  emailValidator(),
   body('message').trim().isLength({ min: 10, max: 5000 }).withMessage('Message must be between 10 and 5,000 characters.')
 ], async (req, res, next) => {
   const errors = validationResult(req);
