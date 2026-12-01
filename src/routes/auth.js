@@ -2,12 +2,17 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { validationResult, body } from 'express-validator';
 import { query } from '../db/pool.js';
+import { emailValidator } from '../middleware/validation.js';
 
 const router = Router();
 const credentials = [
-  body('email').trim().isEmail().withMessage('Enter a valid email address.').normalizeEmail(),
+  emailValidator(),
   body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters.')
 ];
+
+function toSessionUser(user) {
+  return { id: user.id, email: user.email, displayName: user.display_name, role: user.role };
+}
 
 router.get('/login', (req, res) => res.render('auth/login', { title: 'Sign in', errors: [], values: {} }));
 
@@ -20,7 +25,7 @@ router.post('/login', credentials, async (req, res, next) => {
     if (!user || !(await bcrypt.compare(req.body.password, user.password_hash))) {
       return res.status(401).render('auth/login', { title: 'Sign in', errors: [{ msg: 'Email or password is incorrect.' }], values: req.body });
     }
-    req.session.user = { id: user.id, email: user.email, displayName: user.display_name, role: user.role };
+    req.session.user = toSessionUser(user);
     const returnTo = req.session.returnTo || '/dashboard';
     delete req.session.returnTo;
     res.redirect(returnTo);
@@ -44,7 +49,7 @@ router.post('/register', [
       [req.body.email, passwordHash, req.body.displayName]
     );
     const user = result.rows[0];
-    req.session.user = { id: user.id, email: user.email, displayName: user.display_name, role: user.role };
+    req.session.user = toSessionUser(user);
     res.redirect('/dashboard');
   } catch (error) {
     if (error.code === '23505') return res.status(409).render('auth/register', { title: 'Create account', errors: [{ msg: 'An account with that email already exists.' }], values: req.body });
