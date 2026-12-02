@@ -11,6 +11,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import dashboardRoutes from './routes/dashboard.js';
+import blogRoutes from './routes/blog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -49,6 +50,7 @@ app.use((req, res, next) => {
 
 app.use('/', publicRoutes);
 app.use('/', authRoutes);
+app.use('/blog', blogRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);

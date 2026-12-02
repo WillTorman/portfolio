@@ -1,0 +1,59 @@
+<p class="eyebrow"><a href="/blog">Blog</a> / <%= new Date(article.published_at).toLocaleDateString() %></p>
+<article class="blog-article">
+  <h1><%= article.title %></h1>
+  <p class="lede"><%= article.summary %></p>
+  <div class="blog-article-body"><%= article.body %></div>
+</article>
+
+<section class="section" id="comments">
+  <h2>Discussion</h2>
+  <% if (errors.length) { %>
+    <div class="form-errors" role="alert">
+      <% errors.forEach(error => { %><p class="error"><%= error.msg %></p><% }) %>
+    </div>
+  <% } %>
+  <% if (currentUser) { %>
+    <form class="form comment-form" method="post" action="/blog/<%= article.slug %>/comments">
+      <label for="new-comment">Join the conversation</label>
+      <textarea id="new-comment" name="body" required maxlength="2000"><%= commentDraft %></textarea>
+      <small>Up to 2,000 characters. HTML and script-like content are not allowed.</small>
+      <button type="submit">Post comment</button>
+    </form>
+  <% } else { %>
+    <p><a href="/login">Sign in</a> to join the conversation.</p>
+  <% } %>
+
+  <% if (comments.length) { %>
+    <% comments.forEach(comment => { %>
+      <article class="comment">
+        <div class="comment-heading">
+          <strong><%= comment.display_name %></strong>
+          <small><%= new Date(comment.updated_at).toLocaleDateString() %><% if (comment.updated_at.getTime() !== comment.created_at.getTime()) { %> · edited<% } %></small>
+        </div>
+        <p class="comment-body"><%= comment.body %></p>
+        <% if (currentUser) { %>
+          <form class="inline comment-like" method="post" action="/blog/<%= article.slug %>/comments/<%= comment.id %>/<%= comment.liked_by_user ? 'unlike' : 'like' %>">
+            <button class="link-button" type="submit"><%= comment.liked_by_user ? 'Unlike' : 'Like' %> · <%= comment.like_count %></button>
+          </form>
+        <% } else { %>
+          <p class="comment-likes"><%= comment.like_count %> likes · <a href="/login">Sign in</a> to like</p>
+        <% } %>
+        <% if (currentUser && currentUser.id === comment.user_id) { %>
+          <details class="comment-management" <%= String(editingCommentId) === String(comment.id) ? 'open' : '' %>>
+            <summary>Edit your comment</summary>
+            <form class="form" method="post" action="/blog/<%= article.slug %>/comments/<%= comment.id %>/update">
+              <label for="edit-comment-<%= comment.id %>">Comment</label>
+              <textarea id="edit-comment-<%= comment.id %>" name="body" required maxlength="2000"><%= String(editingCommentId) === String(comment.id) ? commentDraft : comment.body %></textarea>
+              <button type="submit">Save changes</button>
+            </form>
+          </details>
+          <form class="inline comment-delete" method="post" action="/blog/<%= article.slug %>/comments/<%= comment.id %>/delete">
+            <button class="link-button" type="submit">Delete</button>
+          </form>
+        <% } %>
+      </article>
+    <% }) %>
+  <% } else { %>
+    <p class="empty-state">No comments yet. Start the conversation.</p>
+  <% } %>
+</section>

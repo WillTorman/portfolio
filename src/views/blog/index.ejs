@@ -1,0 +1,36 @@
+<p class="eyebrow">Ideas &amp; notes</p>
+<h1>Blog</h1>
+<p class="lede">Notes on software, engineering, and the details behind useful applications.</p>
+<% if (currentUser && currentUser.role === 'admin') { %>
+  <section class="section">
+    <h2>Write a post</h2>
+    <% if (errors.length) { %>
+      <div class="form-errors" role="alert">
+        <% errors.forEach(error => { %><p class="error"><%= error.msg %></p><% }) %>
+      </div>
+    <% } %>
+    <form class="form blog-post-form" method="post" action="/blog/articles">
+      <label for="article-title">Title
+        <input id="article-title" name="title" value="<%= values.title || '' %>" required minlength="3" maxlength="150">
+      </label>
+      <label for="article-summary">Summary
+        <input id="article-summary" name="summary" value="<%= values.summary || '' %>" required minlength="10" maxlength="500">
+      </label>
+      <label for="article-body">Article
+        <textarea id="article-body" name="body" required minlength="20" maxlength="20000"><%= values.body || '' %></textarea>
+      </label>
+      <small>Article text only; HTML and script-like content are not allowed.</small>
+      <button type="submit">Publish post</button>
+    </form>
+  </section>
+<% } %>
+<div class="cards blog-cards">
+  <% articles.forEach(article => { %>
+    <article class="card">
+      <p class="eyebrow"><%= new Date(article.published_at).toLocaleDateString() %></p>
+      <h2><a href="/blog/<%= article.slug %>"><%= article.title %></a></h2>
+      <p><%= article.summary %></p>
+      <a href="/blog/<%= article.slug %>">Read article · <%= article.comment_count %> comments</a>
+    </article>
+  <% }) %>
+</div>
