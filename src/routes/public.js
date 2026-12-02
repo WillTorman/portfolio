@@ -1,35 +1,32 @@
 import { Router } from 'express';
 import { body, validationResult } from 'express-validator';
-import { query } from '../db/pool.js';
 import { emailValidator } from '../middleware/validation.js';
+import * as contactRequests from '../models/contactRequests.js';
+import * as projectComments from '../models/projectComments.js';
+import * as projects from '../models/projects.js';
 
 const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const { rows: projects } = await query('SELECT * FROM projects WHERE featured = TRUE ORDER BY created_at DESC');
-    res.render('home', { title: 'William Torman | Software Engineer', projects });
+    const featuredProjects = await projects.listFeaturedProjects();
+    res.render('home', { title: 'William Torman | Software Engineer', projects: featuredProjects });
   } catch (error) { next(error); }
 });
 
 router.get('/projects', async (req, res, next) => {
   try {
-    const { rows: projects } = await query('SELECT * FROM projects ORDER BY created_at DESC');
-    res.render('projects/index', { title: 'Projects', projects });
+    const allProjects = await projects.listProjects();
+    res.render('projects/index', { title: 'Projects', projects: allProjects });
   } catch (error) { next(error); }
 });
 
 router.get('/projects/:slug', async (req, res, next) => {
   try {
-    const projectResult = await query('SELECT * FROM projects WHERE slug = $1', [req.params.slug]);
-    if (!projectResult.rows[0]) return res.status(404).render('error', { title: 'Project not found', message: 'That project does not exist.' });
-    const { rows: comments } = await query(
-      `SELECT project_comments.*, users.display_name FROM project_comments
-       JOIN users ON users.id = project_comments.user_id
-       WHERE project_id = $1 ORDER BY project_comments.created_at DESC`,
-      [projectResult.rows[0].id]
-    );
-    res.render('projects/show', { title: projectResult.rows[0].title, project: projectResult.rows[0], comments, errors: [] });
+    const project = await projects.findBySlug(req.params.slug);
+    if (!project) return res.status(404).render('error', { title: 'Project not found', message: 'That project does not exist.' });
+    const comments = await projectComments.listForProject(project.id);
+    res.render('projects/show', { title: project.title, project, comments, errors: [] });
   } catch (error) { next(error); }
 });
 
@@ -40,9 +37,9 @@ router.post('/projects/:slug/comments', [
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('error', { title: 'Invalid comment', message: errors.array()[0].msg });
   try {
-    const { rows } = await query('SELECT id FROM projects WHERE slug = $1', [req.params.slug]);
-    if (!rows[0]) return res.status(404).render('error', { title: 'Project not found', message: 'That project does not exist.' });
-    await query('INSERT INTO project_comments (project_id, user_id, body) VALUES ($1, $2, $3)', [rows[0].id, req.session.user.id, req.body.body]);
+    const project = await projects.findBySlug(req.params.slug);
+    if (!project) return res.status(404).render('error', { title: 'Project not found', message: 'That project does not exist.' });
+    await projectComments.createComment(project.id, req.session.user.id, req.body.body);
     res.redirect(`/projects/${req.params.slug}`);
   } catch (error) { next(error); }
 });
@@ -57,7 +54,7 @@ router.post('/contact', [
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('contact', { title: 'Contact', errors: errors.array(), values: req.body });
   try {
-    await query('INSERT INTO contact_requests (user_id, name, email, message) VALUES ($1, $2, $3, $4)', [req.session.user?.id ?? null, req.body.name, req.body.email, req.body.message]);
+    await contactRequests.createRequest(req.session.user?.id ?? null, req.body.name, req.body.email, req.body.message);
     req.session.flash = 'Thanks for reaching out. Your message has been received.';
     res.redirect('/contact');
   } catch (error) { next(error); }
