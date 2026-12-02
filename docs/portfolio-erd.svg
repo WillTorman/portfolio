@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100" role="img" aria-labelledby="title description">
   <title id="title">Portfolio PostgreSQL entity relationship diagram</title>
-  <desc id="description">Entity relationship diagram for users, projects, project comments, and contact requests.</desc>
+  <desc id="description">Entity relationship diagram for users, projects, blog articles and comments, project comments, and contact requests.</desc>
   <defs>
     <style>
       .table { fill: #ffffff; stroke: #243447; stroke-width: 2; }
@@ -14,7 +14,7 @@
     </style>
   </defs>
 
-  <rect width="1200" height="760" fill="#f4f7fa"/>
+  <rect width="1200" height="1100" fill="#f4f7fa"/>
   <text x="600" y="34" text-anchor="middle" fill="#243447" font="bold 24px Arial, sans-serif">Portfolio Database ERD</text>
   <text x="600" y="58" text-anchor="middle" class="caption">PostgreSQL schema represented for pgAdmin ERD documentation</text>
 
@@ -22,6 +22,10 @@
   <path class="relation" d="M 300 250 C 390 250, 420 500, 490 500"/>
   <path class="relation" d="M 790 225 C 850 225, 870 250, 900 250"/>
   <path class="relation" d="M 790 265 C 850 265, 870 520, 900 520"/>
+  <path class="relation" d="M 300 340 C 320 480, 340 650, 350 740 L 1180 740 L 1180 850 L 1160 850"/>
+  <path class="relation" d="M 340 880 C 420 760, 820 760, 900 880"/>
+  <path class="relation" d="M 300 340 C 330 540, 360 720, 450 830"/>
+  <path class="relation" d="M 750 910 C 805 910, 845 910, 900 910"/>
 
   <text x="315" y="198" class="cardinality">1</text>
   <text x="465" y="142" class="cardinality">0..*</text>
@@ -31,6 +35,14 @@
   <text x="880" y="242" class="cardinality">0..*</text>
   <text x="800" y="285" class="cardinality">1</text>
   <text x="880" y="512" class="cardinality">0..*</text>
+  <text x="310" y="370" class="cardinality">1</text>
+  <text x="1135" y="840" class="cardinality">0..*</text>
+  <text x="350" y="870" class="cardinality">1</text>
+  <text x="875" y="870" class="cardinality">0..*</text>
+  <text x="320" y="395" class="cardinality">1</text>
+  <text x="425" y="820" class="cardinality">0..*</text>
+  <text x="755" y="900" class="cardinality">1</text>
+  <text x="875" y="900" class="cardinality">0..*</text>
 
   <g transform="translate(40 120)">
     <rect class="table" width="260" height="245" rx="4"/>
@@ -87,5 +99,42 @@
     <text class="field" x="14" y="238">created_at / updated_at</text>
   </g>
 
-  <text x="600" y="730" text-anchor="middle" class="caption">Foreign keys: contact_requests.user_id → users.id; project_comments.project_id → projects.id; project_comments.user_id → users.id</text>
+  <g transform="translate(40 800)">
+    <rect class="table" width="300" height="245" rx="4"/>
+    <rect class="header" width="300" height="38" rx="4"/>
+    <text class="title" x="14" y="25">blog_articles</text>
+    <text class="key" x="14" y="63">PK  id SERIAL</text>
+    <text class="key" x="14" y="88">FK  author_id INTEGER NULL</text>
+    <text class="field" x="14" y="113">title VARCHAR(150)</text>
+    <text class="field" x="14" y="138">slug VARCHAR(160) UNIQUE</text>
+    <text class="field" x="14" y="163">summary VARCHAR(500)</text>
+    <text class="field" x="14" y="188">body TEXT</text>
+    <text class="field" x="14" y="213">published_at TIMESTAMPTZ</text>
+  </g>
+
+  <g transform="translate(900 800)">
+    <rect class="table" width="260" height="245" rx="4"/>
+    <rect class="header" width="260" height="38" rx="4"/>
+    <text class="title" x="14" y="25">blog_comments</text>
+    <text class="key" x="14" y="63">PK  id SERIAL</text>
+    <text class="key" x="14" y="88">FK  article_id INTEGER</text>
+    <text class="key" x="14" y="113">FK  user_id INTEGER</text>
+    <text class="field" x="14" y="138">body TEXT (1-2000 chars)</text>
+    <text class="field" x="14" y="163">created_at TIMESTAMPTZ</text>
+    <text class="field" x="14" y="188">updated_at TIMESTAMPTZ</text>
+    <text class="caption" x="14" y="222">CASCADE on article/user delete</text>
+  </g>
+
+  <g transform="translate(450 800)">
+    <rect class="table" width="300" height="220" rx="4"/>
+    <rect class="header" width="300" height="38" rx="4"/>
+    <text class="title" x="14" y="25">blog_comment_likes</text>
+    <text class="key" x="14" y="63">PK/FK comment_id INTEGER</text>
+    <text class="key" x="14" y="88">PK/FK user_id INTEGER</text>
+    <text class="field" x="14" y="113">created_at TIMESTAMPTZ</text>
+    <text class="caption" x="14" y="148">One like per user/comment</text>
+    <text class="caption" x="14" y="173">CASCADE on comment/user delete</text>
+  </g>
+
+  <text x="600" y="1075" text-anchor="middle" class="caption">Foreign keys: contact_requests.user_id → users.id; project_comments.project_id → projects.id; project_comments.user_id → users.id; blog_articles.author_id → users.id; blog_comments.article_id → blog_articles.id; blog_comments.user_id → users.id; blog_comment_likes.comment_id → blog_comments.id; blog_comment_likes.user_id → users.id</text>
 </svg>
