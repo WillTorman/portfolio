@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { validationResult, body } from 'express-validator';
-import { query } from '../db/pool.js';
 import { emailValidator } from '../middleware/validation.js';
+import { createUser, findByEmail } from '../models/users.js';
 
 const router = Router();
 const credentials = [
@@ -20,8 +20,7 @@ router.post('/login', credentials, async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('auth/login', { title: 'Sign in', errors: errors.array(), values: req.body });
   try {
-    const result = await query('SELECT id, email, password_hash, display_name, role FROM users WHERE email = $1', [req.body.email]);
-    const user = result.rows[0];
+    const user = await findByEmail(req.body.email);
     if (!user || !(await bcrypt.compare(req.body.password, user.password_hash))) {
       return res.status(401).render('auth/login', { title: 'Sign in', errors: [{ msg: 'Email or password is incorrect.' }], values: req.body });
     }
@@ -44,11 +43,7 @@ router.post('/register', [
   if (!errors.isEmpty()) return res.status(422).render('auth/register', { title: 'Create account', errors: errors.array(), values: req.body });
   try {
     const passwordHash = await bcrypt.hash(req.body.password, 12);
-    const result = await query(
-      'INSERT INTO users (email, password_hash, display_name) VALUES ($1, $2, $3) RETURNING id, email, display_name, role',
-      [req.body.email, passwordHash, req.body.displayName]
-    );
-    const user = result.rows[0];
+    const user = await createUser(req.body.email, passwordHash, req.body.displayName);
     req.session.user = toSessionUser(user);
     res.redirect('/dashboard');
   } catch (error) {
