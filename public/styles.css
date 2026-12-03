@@ -192,12 +192,31 @@ button:active,
 
 .hero {
   position: relative;
-  max-width: 820px;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  max-width: 930px;
   margin-bottom: 2rem;
   border: 4px solid var(--green);
   padding: clamp(1.5rem, 5vw, 3.5rem);
   background: var(--paper);
   box-shadow: 8px 8px 0 #512c77;
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-portrait {
+  width: clamp(9rem, 22vw, 13rem);
+  aspect-ratio: 4 / 5;
+  flex: 0 0 auto;
+  margin-top: 1.5rem;
+  border: 4px solid var(--green);
+  object-fit: cover;
+  object-position: center 35%;
+  box-shadow: 5px 5px 0 var(--blue);
 }
 
 .hero::after {
@@ -249,6 +268,7 @@ h3 {
 
 .hero h1 {
   max-width: 720px;
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
   text-wrap: balance;
 }
 
@@ -504,8 +524,17 @@ th {
   }
 
   .hero {
+    align-items: stretch;
+    flex-direction: column;
     padding: 2rem 1.25rem;
     box-shadow: 5px 5px 0 #512c77;
+  }
+
+  .hero-portrait {
+    order: -1;
+    align-self: center;
+    width: min(12rem, 70%);
+    margin-top: 0;
   }
 
   .hero::after {
