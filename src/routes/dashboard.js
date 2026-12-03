@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { body, validationResult } from 'express-validator';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import * as contactRequests from '../models/contactRequests.js';
-import * as projectComments from '../models/projectComments.js';
 import * as projectModel from '../models/projects.js';
 import * as userModel from '../models/users.js';
 
@@ -23,15 +22,14 @@ function slugifyProjectTitle(title) {
 router.get('/', async (req, res, next) => {
   try {
     const canManage = req.session.user.role === 'admin' || req.session.user.role === 'moderator';
-    const [comments, requests, users, projects] = await Promise.all([
-      projectComments.listForUser(req.session.user.id),
+    const [requests, users, projects] = await Promise.all([
       canManage
         ? contactRequests.listAll()
         : contactRequests.listForUser(req.session.user.id),
       req.session.user.role === 'admin' ? userModel.listUsers() : Promise.resolve([]),
       req.session.user.role === 'admin' ? projectModel.listProjects() : Promise.resolve([])
     ]);
-    res.render('dashboard/index', { title: 'Dashboard', comments, requests, users, projects });
+    res.render('dashboard/index', { title: 'Dashboard', requests, users, projects });
   } catch (error) { next(error); }
 });
 
