@@ -22,6 +22,8 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   margin: 0;
   background-color: #08070d;
@@ -32,6 +34,18 @@ body {
   background-size: cover;
   background-attachment: fixed;
   background-repeat: no-repeat;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  top: -4px;
+  bottom: -4px;
+  left: 12.5%;
+  width: 75%;
+  content: "";
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 ::selection {
