@@ -81,6 +81,46 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running `npm run db:init` to
 create or update the administrator account. The application stores only a
 bcrypt password hash.
 
+## Requirements Checklist
+
+### Completed
+
+- [x] Database design with normalized, related PostgreSQL tables
+- [x] Appropriate foreign-key constraints, including `CASCADE` and `SET NULL`
+- [x] Express session authentication backed by PostgreSQL
+- [x] Bcrypt password hashing
+- [x] Admin, moderator, and standard-user roles
+- [x] Authentication and role-protected dashboard routes
+- [x] Secure session cookie configuration for production
+- [x] Server-side rendering with EJS, layouts, and partials
+- [x] Dynamic project and dashboard routes
+- [x] Role-based project and contact-request management
+- [x] Admin management of projects and user roles
+- [x] Database-backed core content and user-generated comments
+- [x] Standard users can submit comments and contact requests
+- [x] Contact request workflow with received, in-progress, replied, and closed statuses
+- [x] Moderator response and status-management interface
+- [x] Standard-user dashboard for personal comments and contact requests
+- [x] Parameterized PostgreSQL queries
+- [x] Server-side form validation
+- [x] Centralized 404 and global error handlers
+- [x] ESM import/export syntax throughout
+- [x] PostgreSQL and environment-variable configuration for deployment
+
+### Still to Complete
+
+- [ ] Store contact-request status-change and response history, not only the latest status
+- [ ] Allow users to edit and delete their own comments
+- [ ] Add comment moderation controls for admins or moderators
+- [ ] Add CSRF protection to state-changing forms
+- [ ] Strengthen and consistently apply input sanitization and validation
+- [ ] Validate project URLs and other optional URL fields
+- [ ] Separate route logic into a clearer controller/model architecture
+- [ ] Add automated unit and integration tests
+- [ ] Verify and document the functioning Render deployment
+- [ ] Configure and verify `trust proxy` for secure sessions behind Render
+- [ ] Add sorting, filtering, or pagination where useful
+
 ## Known Limitations
 
 - There is no password reset, email verification, or email notification
