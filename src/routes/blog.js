@@ -57,14 +57,14 @@ async function renderArticle(res, slug, userId, options = {}) {
   }
 
   const { rows: comments } = await query(
-    `SELECT blog_comments.*, users.display_name,
+    `SELECT blog_comments.*, concat_ws(' ', users.first_name, NULLIF(users.last_name, '')) AS display_name,
        COUNT(blog_comment_likes.user_id)::int AS like_count,
        COALESCE(BOOL_OR(blog_comment_likes.user_id = $2), FALSE) AS liked_by_user
      FROM blog_comments
      JOIN users ON users.id = blog_comments.user_id
      LEFT JOIN blog_comment_likes ON blog_comment_likes.comment_id = blog_comments.id
      WHERE blog_comments.article_id = $1
-     GROUP BY blog_comments.id, users.display_name
+     GROUP BY blog_comments.id, users.first_name, users.last_name
      ORDER BY blog_comments.created_at DESC`,
      [article.id, userId]
   );

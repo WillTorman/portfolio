@@ -36,7 +36,7 @@ after adding contact-request history.
 
 The database contains:
 
-- `users`: accounts, password hashes, display names, and roles.
+- `users`: accounts, password hashes, first and last names, and roles.
 - `projects`: portfolio project content and publication metadata.
 - `blog_articles`: published blog articles, content, and optional author account.
 - `blog_comments`: comments associated with an article and the account that
@@ -46,8 +46,11 @@ The database contains:
 - `contact_requests`: visitor messages, optional user associations, statuses,
   and responses.
 
-There are currently six application tables. `project_comments` is not part of
-the current schema and should be removed from its legacy cleanup statement.
+There are currently six application tables. The initializer preserves any
+legacy `project_comments` table.
+
+The schema stores first and last names separately. New registrations require
+both names; the initializer removes the previous `display_name` column.
 
 ## User Roles
 

@@ -11,7 +11,12 @@ const credentials = [
 ];
 
 function toSessionUser(user) {
-  return { id: user.id, email: user.email, displayName: user.display_name, role: user.role };
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: [user.first_name, user.last_name].filter(Boolean).join(' '),
+    role: user.role
+  };
 }
 
 router.get('/login', (req, res) => res.render('auth/login', { title: 'Sign in', errors: [], values: {} }));
@@ -36,14 +41,15 @@ router.post('/login', credentials, async (req, res, next) => {
 router.get('/register', (req, res) => res.render('auth/register', { title: 'Create account', errors: [], values: {} }));
 
 router.post('/register', [
-  body('displayName').trim().isLength({ min: 2, max: 100 }).withMessage('Name must be between 2 and 100 characters.'),
+  body('firstName').trim().isLength({ min: 1, max: 100 }).withMessage('First name is required and must be 100 characters or fewer.'),
+  body('lastName').trim().isLength({ min: 1, max: 100 }).withMessage('Last name is required and must be 100 characters or fewer.'),
   ...credentials
 ], async (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('auth/register', { title: 'Create account', errors: errors.array(), values: req.body });
   try {
     const passwordHash = await bcrypt.hash(req.body.password, 12);
-    const user = await createUser(req.body.email, passwordHash, req.body.displayName);
+    const user = await createUser(req.body.email, passwordHash, req.body.firstName, req.body.lastName);
     req.session.user = toSessionUser(user);
     res.redirect('/dashboard');
   } catch (error) {
