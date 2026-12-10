@@ -1,5 +1,19 @@
 # William Torman Portfolio
 
+## Live Site
+
+The portfolio is deployed at <https://willtorman-portfolio.onrender.com>.
+
+The web service does not initialize its database automatically. Set the web
+service's `DATABASE_URL` in Render to the connection string for its Render
+PostgreSQL database. A local `npm run db:init` only initializes the database
+configured in your local environment; it does not initialize Render's database.
+After setting `DATABASE_URL`, run `npm run db:init` once from the web service's
+Render Shell to create the tables and seed the project and blog data.
+Before running it against an existing database, note that
+[`src/db/schema.sql`](src/db/schema.sql) drops the legacy `project_comments`
+table; back up or confirm that table has no data you need.
+
 ## Project Description
 
 This project is a server-rendered personal portfolio for William Torman, a
@@ -131,8 +145,8 @@ README:
 
 - [ ] 1. Configure Express to trust Render's proxy in production so secure session
   cookies work.
-- [ ] 2. Deploy to Render, initialize its database, verify the live app, and add
-  the verified URL near the top of this README.
+- [ ] 2. Initialize the Render database and verify the live app displays its
+  seeded project and blog data; the deployed URL is listed above.
 - [ ] 3. Seed admin, moderator, and standard-user test accounts using a password
   from an environment variable; verify each role can sign in.
 - [ ] 4. Add contact-request status history, record creation and each staff update,
