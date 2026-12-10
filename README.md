@@ -16,9 +16,9 @@ authentication.
 ## Database Schema
 
 The PostgreSQL schema is defined in [`src/db/schema.sql`](src/db/schema.sql).
-The ERD image below documents the tables and their relationships.
-
-![Portfolio PostgreSQL entity relationship diagram](docs/portfolio-erd.svg)
+The current hand-drawn ERD at [`docs/portfolio-erd.svg`](docs/portfolio-erd.svg)
+is out of date and is not a pgAdmin export. Replace it with a pgAdmin export
+after adding contact-request history.
 
 The database contains:
 
@@ -29,9 +29,11 @@ The database contains:
   submitted them. Authors can view, edit, and delete their own comments.
 - `blog_comment_likes`: unique likes associated with a blog comment and the
   account that submitted each like.
-- `project_comments`: authenticated user comments associated with projects.
 - `contact_requests`: visitor messages, optional user associations, statuses,
   and responses.
+
+There are currently six application tables. `project_comments` is not part of
+the current schema and should be removed from its legacy cleanup statement.
 
 ## User Roles
 
@@ -41,23 +43,35 @@ comment.
 
 | Role | Capabilities |
 | --- | --- |
-| **User** | Register, sign in, view projects and blog articles, submit contact requests, post project and blog comments, like blog comments, and edit or delete their own blog comments. A user can view their own dashboard activity. |
+| **User** | Register, sign in, view projects and blog articles, submit contact requests, post blog comments, like blog comments, and edit or delete their own blog comments. A user can view their own dashboard activity. |
 | **Moderator** | Everything a user can do, plus view and update contact request status and responses. |
 | **Admin** | Everything a moderator can do, plus publish blog articles, create, edit, and delete projects, and change any user's role. Admins can view all users and projects in the dashboard. |
 
 New registrations receive the `user` role. Roles are stored in the `users.role`
 column and can only be changed by an admin.
 
+## Contact Request Workflow
+
+A contact request starts as `received`; an admin or moderator can change it to
+`in_progress`, `replied`, or `closed` and add a response. Users currently see
+the latest status and response on their dashboard. Full status-change history
+and a request detail page are still to be implemented; once added, the request
+owner and staff will be able to view that history.
+
 Blog article titles, summaries, and body text are validated when published.
 Blog comments must contain 1 to 2,000 non-whitespace characters. HTML and
 script-like markup is rejected, and article/comment text is rendered as escaped
 text. Initialize the database with `npm run db:init` to create the blog tables
-and seed the published articles.
+and seed the published articles. The initializer currently creates an admin
+only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set; it does not yet create
+the moderator and standard-user test accounts listed below.
 
 ## Test Account Credentials
 
-Use the following test accounts when the database has been populated with the
-course/development seed data:
+These are the required test-account identities. The initializer does not yet
+seed all three roles. Once the test-account seed is implemented, all three
+accounts should use the password given in the assignment instructions; do not
+store that password in this README or in the repository.
 
 | Role | Email |
 | --- | --- |
@@ -65,8 +79,9 @@ course/development seed data:
 | Moderator | `moderator@example.com` |
 | User | `user@example.com` |
 
-The password is intentionally omitted from this README. All three test
-accounts use the password supplied for the application's test environment.
+The existing administrator setup uses `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+Create the test accounts with a dedicated environment variable (for example,
+`TEST_ACCOUNT_PASSWORD`) so the shared test password is not committed.
 
 ## Setup
 
@@ -91,7 +106,7 @@ bcrypt password hash.
 - [x] Bcrypt password hashing
 - [x] Admin, moderator, and standard-user roles
 - [x] Authentication and role-protected dashboard routes
-- [x] Secure session cookie configuration for production
+- [x] Secure, HTTP-only session cookie options
 - [x] Server-side rendering with EJS, layouts, and partials
 - [x] Dynamic project and dashboard routes
 - [x] Role-based project and contact-request management
@@ -106,20 +121,32 @@ bcrypt password hash.
 - [x] Centralized 404 and global error handlers
 - [x] ESM import/export syntax throughout
 - [x] PostgreSQL and environment-variable configuration for deployment
+- [x] Users can edit and delete their own blog comments
+- [x] Users can like and unlike blog comments
 
-### Still to Complete
+### Must fix to pass
 
-- [ ] Store contact-request status-change and response history, not only the latest status
-- [ ] Allow users to edit and delete their own comments
-- [ ] Add comment moderation controls for admins or moderators
-- [ ] Add CSRF protection to state-changing forms
-- [ ] Strengthen and consistently apply input sanitization and validation
-- [ ] Validate project URLs and other optional URL fields
-- [ ] Separate route logic into a clearer controller/model architecture
-- [ ] Add automated unit and integration tests
-- [ ] Verify and document the functioning Render deployment
-- [ ] Configure and verify `trust proxy` for secure sessions behind Render
-- [ ] Add sorting, filtering, or pagination where useful
+The following items remain from the feedback, based on the current code and
+README:
+
+- [ ] 1. Configure Express to trust Render's proxy in production so secure session
+  cookies work.
+- [ ] 2. Deploy to Render, initialize its database, verify the live app, and add
+  the verified URL near the top of this README.
+- [ ] 3. Seed admin, moderator, and standard-user test accounts using a password
+  from an environment variable; verify each role can sign in.
+- [ ] 4. Add contact-request status history, record creation and each staff update,
+  and add a request detail page with a server-side owner/staff access check.
+- [ ] 5. Add an admin/moderator comment-removal route enforced with
+  `requireRole('admin', 'moderator')` and show the control only to authorized
+  staff.
+- [ ] 6. Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
+  use `requireAuth` for authenticated comment routes.
+- [ ] 7. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
+  `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
+  `docs/erd.png` and update this README's ERD link.
+- [ ] 8. Reach at least 15 substantial non-merge commits, with each feedback fix
+  committed separately and described clearly.
 
 ## Known Limitations
 
@@ -129,7 +156,15 @@ bcrypt password hash.
   email automatically.
 - The application does not currently include automated unit or integration
   tests.
-- Forms do not yet include CSRF tokens, so deployment should be paired with
-  an appropriate CSRF protection strategy.
-- The ERD documents the application tables; `connect-pg-simple` may also create
-  its session table when the server first starts.
+- The database stores only the latest contact-request status and response;
+  status history is a feedback follow-up item.
+- Blog SQL currently lives in the route module, and staff do not yet have a
+  comment-moderation control.
+- Production session cookies still need proxy-trust configuration before
+  deployment behind Render.
+- Forms do not yet include CSRF tokens. Other optional improvements from the
+  feedback include project-URL validation, dashboard operational data,
+  separate staff and personal request lists, improved project-form errors,
+  blog-article editing/deletion, and dependency/lockfile housekeeping.
+- `connect-pg-simple` may create its own session table when the server starts;
+  that table is not one of the six application tables listed above.
