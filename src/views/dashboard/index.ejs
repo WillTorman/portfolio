@@ -51,8 +51,8 @@
             <% users.forEach(user=> { %><tr>
                     <td>
                         <%= [user.first_name,
-                            user.last_name].filter(Boolean).join(' ') %></td><td><%= user.email %></td><td colspan="2"><form class="inline" method="post" action="/dashboard/users/<%= user.id %>/role"><select name="role"><% ['
-                            admin', 'moderator' , 'user' ].forEach(role=> { %><option value="<%= role %>"
+                            user.last_name].filter(Boolean).join(' ') %></td><td><%= user.email %></td><td colspan="2"><form class="inline" method="post" action="/dashboard/users/<%= user.id %>/role"><select name="role">
+                            <% ['admin', 'moderator', 'user'].forEach(role => { %><option value="<%= role %>"
                                 <%=user.role===role ? 'selected' : '' %>><%= role %>
                             </option>
                             <% }) %></select><button class="button" type="submit">Save</button></form>
