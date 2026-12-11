@@ -143,27 +143,27 @@ bcrypt password hash.
 - [x] Users can like and unlike blog comments
 - [x] Initialize the Render database and verify the live app displays its
   seeded project and blog data; the deployed URL is listed above.
+- [x] Configure Express to trust Render's proxy in production so secure session
+  cookies work.
 
 ### Must fix to pass
 
 The following items remain from the feedback, based on the current code and
 README:
 
-- [ ] 1. Configure Express to trust Render's proxy in production so secure session
-  cookies work.
-- [ ] 2. Seed admin, moderator, and standard-user test accounts using a password
+- [ ] 1. Seed admin, moderator, and standard-user test accounts using a password
   from an environment variable; verify each role can sign in.
-- [ ] 3. Add contact-request status history, record creation and each staff update,
+- [ ] 2. Add contact-request status history, record creation and each staff update,
   and add a request detail page with a server-side owner/staff access check.
-- [ ] 4. Add an admin/moderator comment-removal route enforced with
+- [ ] 3. Add an admin/moderator comment-removal route enforced with
   `requireRole('admin', 'moderator')` and show the control only to authorized
   staff.
-- [ ] 5. Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
+- [ ] 4. Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
   use `requireAuth` for authenticated comment routes.
-- [ ] 6. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
+- [ ] 5. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
   `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
   `docs/erd.png` and update this README's ERD link.
-- [ ] 7. Reach at least 15 substantial non-merge commits, with each feedback fix
+- [ ] 6. Reach at least 15 substantial non-merge commits, with each feedback fix
   committed separately and described clearly.
 
 ## Known Limitations
