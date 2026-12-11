@@ -50,7 +50,8 @@ There are currently six application tables. The initializer preserves any
 legacy `project_comments` table.
 
 The schema stores first and last names separately. New registrations require
-both names; the initializer removes the previous `display_name` column.
+both names; the initializer removes the previous `display_name` column without
+preserving its values.
 
 ## User Roles
 
