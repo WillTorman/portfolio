@@ -30,9 +30,9 @@ router.post('/login', credentials, async (req, res, next) => {
       return res.status(401).render('auth/login', { title: 'Sign in', errors: [{ msg: 'Email or password is incorrect.' }], values: req.body });
     }
     req.session.user = toSessionUser(user);
-    const returnTo = req.session.returnTo || '/dashboard';
     delete req.session.returnTo;
-    res.redirect(returnTo);
+    req.session.flash = `Welcome, ${req.session.user.displayName}! You have successfully been logged in.`;
+    res.redirect('/');
   } catch (error) {
     next(error);
   }
