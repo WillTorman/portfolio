@@ -15,6 +15,10 @@ import blogRoutes from './routes/blog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+// Render terminates HTTPS at its proxy; trust it so secure cookies are sent.
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 const PgSession = connectPgSimple(session);
 const sessionSecret = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production'
   ? undefined
