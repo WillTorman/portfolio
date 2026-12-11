@@ -80,16 +80,15 @@ Blog article titles, summaries, and body text are validated when published.
 Blog comments must contain 1 to 2,000 non-whitespace characters. HTML and
 script-like markup is rejected, and article/comment text is rendered as escaped
 text. Initialize the database with `npm run db:init` to create the blog tables
-and seed the published articles. The initializer currently creates an admin
-only when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set; it does not yet create
-the moderator and standard-user test accounts listed below.
+and seed the published articles. Set `TEST_ACCOUNT_PASSWORD` before running
+the initializer to create or update all three test accounts with one shared
+bcrypt-hashed password.
 
 ## Test Account Credentials
 
-These are the required test-account identities. The initializer does not yet
-seed all three roles. Once the test-account seed is implemented, all three
-accounts should use the password given in the assignment instructions; do not
-store that password in this README or in the repository.
+These are the test-account identities. All three use the value of
+`TEST_ACCOUNT_PASSWORD`; do not store that password in this README or in the
+repository.
 
 | Role | Email |
 | --- | --- |
@@ -97,9 +96,9 @@ store that password in this README or in the repository.
 | Moderator | `moderator@example.com` |
 | User | `user@example.com` |
 
-The existing administrator setup uses `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
-Create the test accounts with a dedicated environment variable (for example,
-`TEST_ACCOUNT_PASSWORD`) so the shared test password is not committed.
+The existing configurable administrator setup uses `ADMIN_EMAIL` and
+`ADMIN_PASSWORD`. The test-account seed runs after that setup, so its
+`admin@example.com` account uses `TEST_ACCOUNT_PASSWORD`.
 
 ## Setup
 
@@ -111,8 +110,11 @@ Create the test accounts with a dedicated environment variable (for example,
 5. Open <http://localhost:3000>.
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running `npm run db:init` to
-create or update the administrator account. The application stores only a
-bcrypt password hash.
+create or update the configurable administrator account. Set
+`TEST_ACCOUNT_PASSWORD` to a password of at least eight characters to seed the
+three test accounts. The application stores only bcrypt password hashes.
+After initialization, start the app and sign in at `/login` with each email in
+the table above and the value of `TEST_ACCOUNT_PASSWORD`.
 
 ## Requirements Checklist
 
@@ -145,25 +147,25 @@ bcrypt password hash.
   seeded project and blog data; the deployed URL is listed above.
 - [x] Configure Express to trust Render's proxy in production so secure session
   cookies work.
+- [x] Seed admin, moderator, and standard-user test accounts using a password
 
 ### Must fix to pass
 
 The following items remain from the feedback, based on the current code and
 README:
 
-- [ ] 1. Seed admin, moderator, and standard-user test accounts using a password
   from an environment variable; verify each role can sign in.
-- [ ] 2. Add contact-request status history, record creation and each staff update,
+- [ ] 1. Add contact-request status history, record creation and each staff update,
   and add a request detail page with a server-side owner/staff access check.
-- [ ] 3. Add an admin/moderator comment-removal route enforced with
+- [ ] 2. Add an admin/moderator comment-removal route enforced with
   `requireRole('admin', 'moderator')` and show the control only to authorized
   staff.
-- [ ] 4. Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
+- [ ] 3. Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
   use `requireAuth` for authenticated comment routes.
-- [ ] 5. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
+- [ ] 4. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
   `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
   `docs/erd.png` and update this README's ERD link.
-- [ ] 6. Reach at least 15 substantial non-merge commits, with each feedback fix
+- [ ] 5. Reach at least 15 substantial non-merge commits, with each feedback fix
   committed separately and described clearly.
 
 ## Known Limitations
