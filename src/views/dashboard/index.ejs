@@ -1,8 +1,90 @@
-<p class="eyebrow">Private workspace</p><h1>Welcome, <%= currentUser.displayName %>.</h1><p>Your role: <strong><%= currentUser.role %></strong></p>
-<section class="section"><h2>Your contact requests</h2><% if (!requests.length) { %><p>No requests yet.</p><% } %><% requests.forEach(request => { %><article class="card"><strong><%= request.status.replace('_', ' ') %></strong><p><%= request.message %></p><% if (request.response) { %><p><strong>Response:</strong> <%= request.response %></p><% } %></article><% }) %></section>
-<% if (currentUser.role === 'admin') { %>
-<section class="section"><h2>Add project</h2><form class="form" method="post" action="/dashboard/projects"><%- include('project-fields', { project: {} }) %><button class="button" type="submit">Add project</button></form></section>
-<section class="section"><h2>Manage projects</h2><% projects.forEach(project => { %><article class="card"><form class="form" method="post" action="/dashboard/projects/<%= project.id %>/update"><%- include('project-fields', { project }) %><button class="button" type="submit">Save changes</button></form><form method="post" action="/dashboard/projects/<%= project.id %>/delete"><button class="link-button" type="submit">Delete project</button></form></article><% }) %></section>
-<section class="section"><h2>Users</h2><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Update</th></tr><% users.forEach(user => { %><tr><td><%= [user.first_name, user.last_name].filter(Boolean).join(' ') %></td><td><%= user.email %></td><td colspan="2"><form class="inline" method="post" action="/dashboard/users/<%= user.id %>/role"><select name="role"><% ['admin', 'moderator', 'user'].forEach(role => { %><option value="<%= role %>" <%= user.role === role ? 'selected' : '' %>><%= role %></option><% }) %></select><button class="button" type="submit">Save</button></form></td></tr><% }) %></table></section>
-<% } %>
-<% if (currentUser.role === 'admin' || currentUser.role === 'moderator') { %><section class="section"><h2>Contact workflow</h2><p>Requests are received, assigned a status, and can be replied to or closed.</p><% requests.forEach(request => { %><article class="card"><p><strong><%= request.name %></strong> · <%= request.email %></p><p><%= request.message %></p><form class="form" method="post" action="/dashboard/requests/<%= request.id %>"><label>Status<select name="status"><% ['received', 'in_progress', 'replied', 'closed'].forEach(status => { %><option value="<%= status %>" <%= request.status === status ? 'selected' : '' %>><%= status.replace('_', ' ') %></option><% }) %></select></label><label>Response<textarea name="response"><%= request.response || '' %></textarea></label><button class="button" type="submit">Update request</button></form></article><% }) %></section><% } %>
+<p class="eyebrow">Private workspace</p>
+<h1>Welcome, <%= currentUser.displayName %>!</h1>
+<p>Your role: <strong>
+        <%= currentUser.role %>
+    </strong></p>
+<section class="section">
+    <h2>Your contact requests</h2>
+    <% if (!requests.length) { %>
+        <p>No requests yet.</p>
+        <% } %>
+            <% requests.forEach(request=> { %><article class="card"><strong>
+                        <%= request.status.replace('_', ' ' ) %>
+                    </strong>
+                    <p>
+                        <%= request.message %>
+                    </p>
+                    <% if (request.response) { %>
+                        <p><strong>Response:</strong>
+                            <%= request.response %>
+                        </p>
+                        <% } %>
+                </article>
+                <% }) %>
+</section>
+<% if (currentUser.role==='admin' ) { %>
+    <section class="section">
+        <h2>Add project</h2>
+        <form class="form" method="post" action="/dashboard/projects"><%- include('project-fields', { project: {} })
+                %><button class="button" type="submit">Add project</button></form>
+    </section>
+    <section class="section">
+        <h2>Manage projects</h2>
+        <% projects.forEach(project=> { %><article class="card">
+                <form class="form" method="post" action="/dashboard/projects/<%= project.id %>/update"><%-
+                        include('project-fields', { project }) %><button class="button" type="submit">Save
+                            changes</button></form>
+                <form method="post" action="/dashboard/projects/<%= project.id %>/delete"><button class="link-button"
+                        type="submit">Delete project</button></form>
+            </article>
+            <% }) %>
+    </section>
+    <section class="section">
+        <h2>Users</h2>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Update</th>
+            </tr>
+            <% users.forEach(user=> { %><tr>
+                    <td>
+                        <%= [user.first_name,
+                            user.last_name].filter(Boolean).join(' ') %></td><td><%= user.email %></td><td colspan="2"><form class="inline" method="post" action="/dashboard/users/<%= user.id %>/role"><select name="role"><% ['
+                            admin', 'moderator' , 'user' ].forEach(role=> { %><option value="<%= role %>"
+                                <%=user.role===role ? 'selected' : '' %>><%= role %>
+                            </option>
+                            <% }) %></select><button class="button" type="submit">Save</button></form>
+                    </td>
+                </tr>
+                <% }) %>
+        </table>
+    </section>
+    <% } %>
+        <% if (currentUser.role==='admin' || currentUser.role==='moderator' ) { %>
+            <section class="section">
+                <h2>Contact workflow</h2>
+                <p>Requests are received, assigned a status, and can be replied to or closed.</p>
+                <% requests.forEach(request=> { %><article class="card">
+                        <p><strong>
+                                <%= request.name %>
+                            </strong> · <%= request.email %>
+                        </p>
+                        <p>
+                            <%= request.message %>
+                        </p>
+                        <form class="form" method="post" action="/dashboard/requests/<%= request.id %>">
+                            <label>Status<select name="status">
+                                    <% ['received', 'in_progress' , 'replied' , 'closed' ].forEach(status=> { %><option
+                                            value="<%= status %>" <%=request.status===status ? 'selected' : '' %>><%=
+                                                status.replace('_', ' ' ) %>
+                                        </option>
+                                        <% }) %>
+                                </select></label><label>Response<textarea
+                                    name="response"><%= request.response || '' %></textarea></label><button
+                                class="button" type="submit">Update request</button></form>
+                    </article>
+                    <% }) %>
+            </section>
+            <% } %>
