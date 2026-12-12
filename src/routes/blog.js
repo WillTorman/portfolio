@@ -135,7 +135,7 @@ router.post('/:slug/comments', requireAuth, commentValidation, async (req, res, 
       return;
     }
     await blog.createComment(article.id, req.session.user.id, req.body.body);
-    res.redirect(`/blog/${req.params.slug}`);
+    res.redirect(303, `/blog/${req.params.slug}#comments`);
   } catch (error) {
     next(error);
   }
