@@ -187,6 +187,19 @@ router.post('/:slug/comments/:commentId/delete', requireAuth, async (req, res, n
   }
 });
 
+router.post('/:slug/comments/:commentId/moderate-delete', requireRole('admin', 'moderator'), async (req, res, next) => {
+  try {
+    const comment = await blog.deleteCommentAsStaff(req.params.slug, req.params.commentId);
+    if (!comment) {
+      res.status(404).render('error', { title: 'Comment not found', message: 'That comment does not exist.' });
+      return;
+    }
+    res.redirect(`/blog/${req.params.slug}#comments`);
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post('/:slug/comments/:commentId/like', requireAuth, async (req, res, next) => {
   try {
     const comment = await blog.findCommentByIdAndSlug(req.params.commentId, req.params.slug);
