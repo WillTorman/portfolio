@@ -181,7 +181,7 @@ router.post('/:slug/comments/:commentId/delete', requireAuth, async (req, res, n
       res.status(404).render('error', { title: 'Comment not found', message: 'That comment does not exist or cannot be deleted.' });
       return;
     }
-    res.redirect(`/blog/${req.params.slug}`);
+    res.redirect(`/blog/${req.params.slug}#comments`);
   } catch (error) {
     next(error);
   }
@@ -195,7 +195,7 @@ router.post('/:slug/comments/:commentId/like', requireAuth, async (req, res, nex
       return;
     }
     await blog.likeComment(req.params.commentId, req.session.user.id);
-    res.redirect(`/blog/${req.params.slug}`);
+    res.redirect(`/blog/${req.params.slug}#comments`);
   } catch (error) {
     next(error);
   }
@@ -209,7 +209,7 @@ router.post('/:slug/comments/:commentId/unlike', requireAuth, async (req, res, n
       return;
     }
     await blog.unlikeComment(req.params.commentId, req.session.user.id);
-    res.redirect(`/blog/${req.params.slug}`);
+    res.redirect(`/blog/${req.params.slug}#comments`);
   } catch (error) {
     next(error);
   }
