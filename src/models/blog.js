@@ -67,6 +67,17 @@ export async function deleteComment(slug, commentId, userId) {
   return rows[0];
 }
 
+export async function deleteCommentAsStaff(slug, commentId) {
+  const { rows } = await query(
+    `DELETE FROM blog_comments
+     WHERE id = $1
+       AND article_id = (SELECT id FROM blog_articles WHERE slug = $2)
+     RETURNING id`,
+    [commentId, slug]
+  );
+  return rows[0];
+}
+
 export async function findCommentByIdAndSlug(commentId, slug) {
   const { rows } = await query(
     `SELECT blog_comments.id FROM blog_comments

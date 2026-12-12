@@ -150,6 +150,9 @@ the table above and the value of `TEST_ACCOUNT_PASSWORD`.
 - [x] Seed admin, moderator, and standard-user test accounts using a password
 - [x] Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
   use `requireAuth` for authenticated comment routes.
+- [x] Add an admin/moderator comment-removal route enforced with
+  `requireRole('admin', 'moderator')` and show the control only to authorized
+  staff.
 
 ### Must fix to pass
 
@@ -159,9 +162,6 @@ README:
   from an environment variable; verify each role can sign in.
 - [ ] 1. Add contact-request status history, record creation and each staff update,
   and add a request detail page with a server-side owner/staff access check.
-- [ ] 2. Add an admin/moderator comment-removal route enforced with
-  `requireRole('admin', 'moderator')` and show the control only to authorized
-  staff.
 - [ ] 4. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
   `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
   `docs/erd.png` and update this README's ERD link.

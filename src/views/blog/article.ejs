@@ -51,6 +51,11 @@
             <button class="link-button" type="submit">Delete</button>
           </form>
         <% } %>
+        <% if (currentUser && ['admin', 'moderator'].includes(currentUser.role)) { %>
+          <form class="inline comment-delete" method="post" action="/blog/<%= article.slug %>/comments/<%= comment.id %>/moderate-delete">
+            <button class="link-button" type="submit">Remove comment</button>
+          </form>
+        <% } %>
       </article>
     <% }) %>
   <% } else { %>
