@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { body, validationResult } from 'express-validator';
+import { body, param, validationResult } from 'express-validator';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import * as contactRequests from '../models/contactRequests.js';
 import * as projectModel from '../models/projects.js';
@@ -30,6 +30,35 @@ router.get('/', async (req, res, next) => {
       req.session.user.role === 'admin' ? projectModel.listProjects() : Promise.resolve([])
     ]);
     res.render('dashboard/index', { title: 'Dashboard', requests, users, projects });
+  } catch (error) { next(error); }
+});
+
+router.get('/requests/:id', param('id').isInt({ min: 1 }), async (req, res, next) => {
+  try {
+    if (!validationResult(req).isEmpty()) {
+      return res.status(404).render('error', {
+        title: 'Contact request not found',
+        message: 'That request does not exist or you do not have permission to view it.'
+      });
+    }
+
+    const request = await contactRequests.findById(req.params.id);
+    const currentUser = req.session.user;
+    const isStaff = ['admin', 'moderator'].includes(currentUser.role);
+    if (!request || (!isStaff && request.user_id !== currentUser.id)) {
+      return res.status(404).render('error', {
+        title: 'Contact request not found',
+        message: 'That request does not exist or you do not have permission to view it.'
+      });
+    }
+
+    const history = await contactRequests.listHistory(request.id);
+    res.render('dashboard/request', {
+      title: 'Contact request',
+      request,
+      history,
+      isStaff
+    });
   } catch (error) { next(error); }
 });
 
@@ -92,8 +121,13 @@ router.post('/requests/:id', requireRole('admin', 'moderator'), [
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(422).render('error', { title: 'Invalid request update', message: 'Choose a valid status and response.' });
   try {
-    await contactRequests.updateRequest(req.params.id, req.body.status, req.body.response || null);
-    res.redirect('/dashboard');
+    await contactRequests.updateRequest(
+      req.params.id,
+      req.body.status,
+      req.body.response || null,
+      req.session.user.id
+    );
+    res.redirect(`/dashboard/requests/${req.params.id}`);
   } catch (error) { next(error); }
 });
 

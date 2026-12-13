@@ -1,0 +1,44 @@
+<p class="eyebrow"><a href="/dashboard">Dashboard</a> / Contact request</p>
+<h1>Contact request</h1>
+<article class="card">
+    <p><strong><%= request.name %></strong> · <%= request.email %></p>
+    <p>Status: <strong><%= request.status.replace('_', ' ') %></strong></p>
+    <p><%= request.message %></p>
+    <% if (request.response) { %>
+        <p><strong>Response:</strong> <%= request.response %></p>
+    <% } %>
+    <p>Submitted <time datetime="<%= new Date(request.created_at).toISOString() %>"><%= new Date(request.created_at).toLocaleString() %></time></p>
+</article>
+
+<% if (isStaff) { %>
+    <section class="section">
+        <h2>Update request</h2>
+        <form class="form" method="post" action="/dashboard/requests/<%= request.id %>">
+            <label>Status
+                <select name="status">
+                    <% ['received', 'in_progress', 'replied', 'closed'].forEach(status => { %>
+                        <option value="<%= status %>" <%= request.status === status ? 'selected' : '' %>><%= status.replace('_', ' ') %></option>
+                    <% }) %>
+                </select>
+            </label>
+            <label>Response<textarea name="response" maxlength="5000"><%= request.response || '' %></textarea></label>
+            <button class="button" type="submit">Update request</button>
+        </form>
+    </section>
+<% } %>
+
+<section class="section">
+    <h2>Status history</h2>
+    <% if (!history.length) { %>
+        <p>No status history is available.</p>
+    <% } else { %>
+        <% history.forEach(event => { %>
+            <article class="card">
+                <p><strong><%= event.event_type === 'created' ? 'Request created' : 'Staff update' %></strong> by <%= event.actor_name %></p>
+                <p>Status: <strong><%= event.status.replace('_', ' ') %></strong></p>
+                <% if (event.response) { %><p><strong>Response:</strong> <%= event.response %></p><% } %>
+                <time datetime="<%= new Date(event.created_at).toISOString() %>"><%= new Date(event.created_at).toLocaleString() %></time>
+            </article>
+        <% }) %>
+    <% } %>
+</section>

@@ -30,7 +30,8 @@ authentication.
 ## Database Schema
 
 The PostgreSQL schema is defined in [`src/db/schema.sql`](src/db/schema.sql).
-The current database ERD is available at [`docs/erd.png`](docs/erd.png).
+The database ERD is available at [`docs/erd.png`](docs/erd.png); its export
+predates the `contact_request_history` table.
 
 The database contains:
 
@@ -43,8 +44,10 @@ The database contains:
   account that submitted each like.
 - `contact_requests`: visitor messages, optional user associations, statuses,
   and responses.
+- `contact_request_history`: creation and staff-update snapshots of each
+  request's status and response, with the acting account when available.
 
-There are currently six application tables. The initializer preserves any
+There are currently seven application tables. The initializer preserves any
 legacy `project_comments` table.
 
 The schema stores first and last names separately. New registrations require
@@ -69,10 +72,9 @@ column and can only be changed by an admin.
 ## Contact Request Workflow
 
 A contact request starts as `received`; an admin or moderator can change it to
-`in_progress`, `replied`, or `closed` and add a response. Users currently see
-the latest status and response on their dashboard. Full status-change history
-and a request detail page are still to be implemented; once added, the request
-owner and staff will be able to view that history.
+`in_progress`, `replied`, or `closed` and add a response. Each request creation
+and staff update is recorded in its status history. Request owners and staff can
+view the detail page, with ownership and staff access checked server-side.
 
 Blog article titles, summaries, and body text are validated when published.
 Blog comments must contain 1 to 2,000 non-whitespace characters. HTML and
@@ -159,9 +161,7 @@ the table above and the value of `TEST_ACCOUNT_PASSWORD`.
 
 The following items remain from the feedback, based on the current code and
 README:
-
-  from an environment variable; verify each role can sign in.
-- [ ] 1. Add contact-request status history, record creation and each staff update,
+- [x] 1. Add contact-request status history, record creation and each staff update,
   and add a request detail page with a server-side owner/staff access check.
 - [ ] 2. Reach at least 15 substantial non-merge commits, with each feedback fix
   committed separately and described clearly.
@@ -174,8 +174,8 @@ README:
   email automatically.
 - The application does not currently include automated unit or integration
   tests.
-- The database stores only the latest contact-request status and response;
-  status history is a feedback follow-up item.
+- Contact-request status and response history is recorded for request creation
+  and every staff update.
 - Blog SQL currently lives in the route module, and staff do not yet have a
   comment-moderation control.
 - Production session cookies still need proxy-trust configuration before
