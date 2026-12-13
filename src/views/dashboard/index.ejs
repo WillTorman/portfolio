@@ -14,6 +14,7 @@
                     <p>
                         <%= request.message %>
                     </p>
+                    <a class="button" href="/dashboard/requests/<%= request.id %>">View request</a>
                     <% if (request.response) { %>
                         <p><strong>Response:</strong>
                             <%= request.response %>
@@ -74,6 +75,7 @@
                         <p>
                             <%= request.message %>
                         </p>
+                        <a class="button" href="/dashboard/requests/<%= request.id %>">Request details and history</a>
                         <form class="form" method="post" action="/dashboard/requests/<%= request.id %>">
                             <label>Status<select name="status">
                                     <% ['received', 'in_progress' , 'replied' , 'closed' ].forEach(status=> { %><option

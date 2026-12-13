@@ -58,6 +58,17 @@ CREATE TABLE IF NOT EXISTS contact_requests (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS contact_request_history (
+  id SERIAL PRIMARY KEY,
+  request_id INTEGER NOT NULL REFERENCES contact_requests(id) ON DELETE CASCADE,
+  actor_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  event_type VARCHAR(20) NOT NULL CHECK (event_type IN ('created', 'updated')),
+  status VARCHAR(20) NOT NULL
+    CHECK (status IN ('received', 'in_progress', 'replied', 'closed')),
+  response TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS blog_comments (
   id SERIAL PRIMARY KEY,
   article_id INTEGER NOT NULL REFERENCES blog_articles(id) ON DELETE CASCADE,
