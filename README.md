@@ -30,9 +30,7 @@ authentication.
 ## Database Schema
 
 The PostgreSQL schema is defined in [`src/db/schema.sql`](src/db/schema.sql).
-The current hand-drawn ERD at [`docs/portfolio-erd.svg`](docs/portfolio-erd.svg)
-is out of date and is not a pgAdmin export. Replace it with a pgAdmin export
-after adding contact-request history.
+The current database ERD is available at [`docs/erd.png`](docs/erd.png).
 
 The database contains:
 
@@ -153,6 +151,9 @@ the table above and the value of `TEST_ACCOUNT_PASSWORD`.
 - [x] Add an admin/moderator comment-removal route enforced with
   `requireRole('admin', 'moderator')` and show the control only to authorized
   staff.
+- [x] Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
+  `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
+  `docs/erd.png` and update this README's ERD link.
 
 ### Must fix to pass
 
@@ -162,10 +163,7 @@ README:
   from an environment variable; verify each role can sign in.
 - [ ] 1. Add contact-request status history, record creation and each staff update,
   and add a request detail page with a server-side owner/staff access check.
-- [ ] 4. Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
-  `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
-  `docs/erd.png` and update this README's ERD link.
-- [ ] 5. Reach at least 15 substantial non-merge commits, with each feedback fix
+- [ ] 2. Reach at least 15 substantial non-merge commits, with each feedback fix
   committed separately and described clearly.
 
 ## Known Limitations
