@@ -170,6 +170,7 @@ The application trusts one proxy in production and enables secure session cookie
 - Session cookies are HTTP-only and use `sameSite=lax`
 - Registration and login require valid credentials
 - Article, comment, project, role, and contact fields are validated server-side
+- Optional project URLs are validated as URLs before storage
 - Blog content is escaped when rendered
 - Comment updates and deletes are restricted to the original author
 - Staff comment moderation requires an administrator or moderator role
@@ -180,5 +181,4 @@ The application trusts one proxy in production and enables secure session cookie
 - Contact submission stores messages in PostgreSQL; it does not send email
 - The project does not currently include automated unit or integration tests
 - Forms do not include CSRF tokens
-- Project URLs are not separately validated before storage
 - Article editing/deletion and broader dashboard operational reports are not implemented
