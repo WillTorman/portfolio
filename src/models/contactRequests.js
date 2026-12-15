@@ -14,6 +14,7 @@ export async function listForUser(userId) {
 }
 
 export async function findById(id) {
+  // Keep the ID as a query parameter rather than interpolating it into SQL.
   const { rows } = await query('SELECT * FROM contact_requests WHERE id = $1', [id]);
   return rows[0] ?? null;
 }
@@ -35,6 +36,7 @@ export async function listHistory(requestId) {
   return rows;
 }
 
+// CTE here
 export async function createRequest(userId, name, email, message) {
   await query(
     `WITH new_request AS (
@@ -50,6 +52,7 @@ export async function createRequest(userId, name, email, message) {
   );
 }
 
+// CTE here
 export async function updateRequest(id, status, response, staffUserId) {
   await query(
     `WITH updated_request AS (

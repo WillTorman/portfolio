@@ -33,6 +33,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
+// Load the session before attaching its user to the request and view locals.
 app.use(session({
   store: new PgSession({ pool, createTableIfMissing: true }),
   secret: sessionSecret,
@@ -52,9 +53,11 @@ app.use((req, res, next) => {
   next();
 });
 
+// Mount the route groups after shared middleware.
 app.use('/', publicRoutes);
 app.use('/', authRoutes);
 app.use('/blog', blogRoutes);
+// Requests under /dashboard are handled by the protected dashboard router.
 app.use('/dashboard', dashboardRoutes);
 app.use(notFound);
 app.use(errorHandler);

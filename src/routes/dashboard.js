@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import * as dashboardController from '../controllers/dashboardController.js';
 
 const router = Router();
+// Protect every dashboard URL before its route-specific validation and handler.
 router.use(requireAuth);
 
 const projectValidation = [
@@ -15,6 +16,7 @@ const projectValidation = [
 ];
 
 router.get('/', dashboardController.index);
+// GET /dashboard/requests/:id validates the ID, then delegates to the controller.
 router.get('/requests/:id', param('id').isInt({ min: 1 }), dashboardController.showRequest);
 
 router.post('/projects', requireRole('admin'), projectValidation, dashboardController.createProject);

@@ -41,6 +41,7 @@ export async function showRequest(req, res, next) {
       });
     }
 
+    // Load through the model, then enforce ownership (or staff access) before rendering.
     const request = await contactRequests.findById(req.params.id);
     const currentUser = req.session.user;
     const isStaff = ['admin', 'moderator'].includes(currentUser.role);
@@ -52,6 +53,7 @@ export async function showRequest(req, res, next) {
     }
 
     const history = await contactRequests.listHistory(request.id);
+    // Pass the data and staff flag the EJS template needs to render this page.
     res.render('dashboard/request', {
       title: 'Contact request',
       request,

@@ -11,6 +11,7 @@
 </article>
 
 <% if (isStaff) { %>
+    <%# The controller sets isStaff after checking the signed-in user's role. %>
     <section class="section">
         <h2>Update request</h2>
         <form class="form" method="post" action="/dashboard/requests/<%= request.id %>">
