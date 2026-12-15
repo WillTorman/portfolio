@@ -1,4 +1,4 @@
-import { query } from '../db/pool.js';
+import { pool, query } from '../db/pool.js';
 
 export async function findByEmail(email) {
   const { rows } = await query(
@@ -23,4 +23,27 @@ export async function listUsers() {
 
 export async function updateRole(role, id) {
   await query('UPDATE users SET role = $1 WHERE id = $2', [role, id]);
+}
+
+export async function deleteUser(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `DELETE FROM "session"
+       WHERE sess->'user'->>'id' = $1`,
+      [String(id)]
+    );
+    const { rows } = await client.query(
+      'DELETE FROM users WHERE id = $1 RETURNING id',
+      [id]
+    );
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }

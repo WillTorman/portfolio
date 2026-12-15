@@ -26,6 +26,9 @@ router.post('/projects/:id/delete', requireRole('admin'), dashboardController.de
 router.post('/users/:id/role', requireRole('admin'), [
   body('role').isIn(['admin', 'moderator', 'user'])
 ], dashboardController.updateUserRole);
+router.post('/users/:id/delete', requireRole('admin'), [
+  param('id').isInt({ min: 1 }).toInt()
+], dashboardController.deleteUser);
 
 router.post('/requests/:id', requireRole('admin', 'moderator'), [
   body('status').isIn(['received', 'in_progress', 'replied', 'closed']),

@@ -125,6 +125,36 @@ export async function updateUserRole(req, res, next) {
   }
 }
 
+export async function deleteUser(req, res, next) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).render('error', {
+      title: 'Invalid user',
+      message: 'Choose a valid user account.'
+    });
+  }
+
+  if (String(req.params.id) === String(req.session.user.id)) {
+    return res.status(400).render('error', {
+      title: 'Cannot delete your account',
+      message: 'You cannot delete the account you are currently using.'
+    });
+  }
+
+  try {
+    const deletedUser = await userModel.deleteUser(req.params.id);
+    if (!deletedUser) {
+      return res.status(404).render('error', {
+        title: 'User not found',
+        message: 'That user account no longer exists.'
+      });
+    }
+    res.redirect('/dashboard#users');
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function updateRequest(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {

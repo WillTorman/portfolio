@@ -40,7 +40,7 @@
             </article>
             <% }) %>
     </section>
-    <section class="section">
+    <section class="section" id="users">
         <h2>Users</h2>
         <table>
             <tr>
@@ -48,6 +48,7 @@
                 <th>Email</th>
                 <th>Role</th>
                 <th>Update</th>
+                <th>Delete</th>
             </tr>
             <% users.forEach(user=> { %><tr>
                     <td>
@@ -57,6 +58,16 @@
                                 <%=user.role===role ? 'selected' : '' %>><%= role %>
                             </option>
                             <% }) %></select><button class="button" type="submit">Save</button></form>
+                    </td>
+                    <td>
+                        <% if (user.id !== currentUser.id) { %>
+                            <form method="post" action="/dashboard/users/<%= user.id %>/delete"
+                                onsubmit="return confirm('Delete this user account? This cannot be undone.')">
+                                <button class="link-button" type="submit">Delete account</button>
+                            </form>
+                        <% } else { %>
+                            Current account
+                        <% } %>
                     </td>
                 </tr>
                 <% }) %>
