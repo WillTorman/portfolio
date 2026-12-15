@@ -1,94 +1,113 @@
 # William Torman Portfolio
 
-## Live Site
+A server-rendered personal portfolio built with Node.js and Express. The application presents software projects and blog articles, accepts contact requests, and provides account-based dashboards for users and staff.
 
-The portfolio is deployed at <https://willtorman-portfolio.onrender.com>.
+**Live site:** <https://willtorman-portfolio.onrender.com>
 
-The web service does not initialize its database automatically. Set the web
-service's `DATABASE_URL` in Render to the connection string for its Render
-PostgreSQL database. A local `npm run db:init` only initializes the database
-configured in your local environment; it does not initialize Render's database.
-After setting `DATABASE_URL`, run `npm run db:init` once from the web service's
-Render Shell to create the tables and seed the project and blog data.
-Before running it against an existing database, note that
-[`src/db/schema.sql`](src/db/schema.sql) drops the legacy `project_comments`
-table; back up or confirm that table has no data you need.
+## Features
 
-## Project Description
+- Featured and full project listings with individual project pages
+- Published blog articles with validated titles, summaries, and body content
+- Account registration and login with bcrypt password hashes
+- Blog comments with editing, deletion, likes, and staff moderation
+- Contact request submission for guests and signed-in users
+- Contact request status and response history
+- Role-based dashboards for users, moderators, and administrators
+- PostgreSQL-backed sessions with secure, HTTP-only cookies
+- Server-rendered EJS views with shared layouts and partials
+- Server-side validation and centralized 404/error handling
 
-This project is a server-rendered personal portfolio for William Torman, a
-software engineering student and developer. Visitors can browse featured
-projects, read project details, submit contact requests, and leave comments
-after creating an account. Administrators publish blog articles; signed-in users
-can comment on articles, like comments, and edit or delete their own comments.
-The site is intended for prospective employers, clients, collaborators, and
-anyone evaluating the author's software projects.
+## Tech Stack
 
-The application uses Node.js, Express, EJS, PostgreSQL, and session-based
-authentication.
+- Node.js with ESM modules
+- Express and express-session
+- EJS and express-ejs-layouts
+- PostgreSQL and `pg`
+- `connect-pg-simple`
+- bcryptjs and express-validator
+- Render for deployment
 
-## Database Schema
+## Database
 
 The PostgreSQL schema is defined in [`src/db/schema.sql`](src/db/schema.sql).
-The database ERD is available at [`docs/erd.png`](docs/erd.png); its export
-predates the `contact_request_history` table.
+The database ERD is available in [`docs/erd.png`](docs/erd.png).
 
-The database contains:
+The application schema contains seven tables:
 
-- `users`: accounts, password hashes, first and last names, and roles.
-- `projects`: portfolio project content and publication metadata.
-- `blog_articles`: published blog articles, content, and optional author account.
-- `blog_comments`: comments associated with an article and the account that
-  submitted them. Authors can view, edit, and delete their own comments.
-- `blog_comment_likes`: unique likes associated with a blog comment and the
-  account that submitted each like.
-- `contact_requests`: visitor messages, optional user associations, statuses,
-  and responses.
-- `contact_request_history`: creation and staff-update snapshots of each
-  request's status and response, with the acting account when available.
-
-There are currently seven application tables. The initializer preserves any
-legacy `project_comments` table.
-
-The schema stores first and last names separately. New registrations require
-both names; the initializer removes the previous `display_name` column without
-preserving its values.
-
-## User Roles
-
-Blog articles and comments are publicly readable. Signing in is required only
-to publish an admin article, submit or manage your own comments, or like a
-comment.
-
-| Role | Capabilities |
+| Table | Purpose |
 | --- | --- |
-| **User** | Register, sign in, view projects and blog articles, submit contact requests, post blog comments, like blog comments, and edit or delete their own blog comments. A user can view their own dashboard activity. |
-| **Moderator** | Everything a user can do, plus view and update contact request status and responses. |
-| **Admin** | Everything a moderator can do, plus publish blog articles, create, edit, and delete projects, and change any user's role. Admins can view all users and projects in the dashboard. |
+| `users` | Accounts, bcrypt password hashes, names, and roles |
+| `projects` | Portfolio project content and publication metadata |
+| `blog_articles` | Published articles and optional author accounts |
+| `blog_comments` | Article comments and their authors |
+| `blog_comment_likes` | One like per user per blog comment |
+| `contact_requests` | Visitor messages and staff status/response data |
+| `contact_request_history` | Creation and staff-update snapshots for contact requests |
 
-New registrations receive the `user` role. Roles are stored in the `users.role`
-column and can only be changed by an admin.
+`connect-pg-simple` creates a separate session table automatically when the server starts. Foreign keys use `CASCADE` or `SET NULL` where appropriate.
 
-## Contact Request Workflow
+Running [`src/db/init.js`](src/db/init.js) applies the schema and:
 
-A contact request starts as `received`; an admin or moderator can change it to
-`in_progress`, `replied`, or `closed` and add a response. Each request creation
-and staff update is recorded in its status history. Request owners and staff can
-view the detail page, with ownership and staff access checked server-side.
+- Seeds the three sample projects and two sample blog articles
+- Preserves existing projects and articles by slug
+- Creates or updates the configurable administrator account
+- Creates or updates the three test accounts when a test password is configured
+- Removes the legacy `users.display_name` column and requires first and last names
 
-Blog article titles, summaries, and body text are validated when published.
-Blog comments must contain 1 to 2,000 non-whitespace characters. HTML and
-script-like markup is rejected, and article/comment text is rendered as escaped
-text. Initialize the database with `npm run db:init` to create the blog tables
-and seed the published articles. Set `TEST_ACCOUNT_PASSWORD` before running
-the initializer to create or update all three test accounts with one shared
-bcrypt-hashed password.
+## Roles and Permissions
 
-## Test Account Credentials
+| Role | Permissions |
+| --- | --- |
+| **User** | View projects and articles, submit contact requests, post comments, like comments, and manage their own comments and dashboard activity |
+| **Moderator** | Use all user capabilities, view all contact requests, update request statuses and responses, and remove comments |
+| **Admin** | Use all moderator capabilities, publish articles, create/edit/delete projects, manage user roles, and view all users and projects |
 
-These are the test-account identities. All three use the value of
-`TEST_ACCOUNT_PASSWORD`; do not store that password in this README or in the
-repository.
+New registrations receive the `user` role. Only administrators can change roles.
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 18 or newer
+- A PostgreSQL database
+
+### Install
+
+```powershell
+npm install
+```
+
+### Configure
+
+Create a `.env` file in the project root:
+
+```dotenv
+DATABASE_URL=postgresql://user:password@localhost:5432/portfolio
+SESSION_SECRET=replace-with-a-long-random-value
+NODE_ENV=development
+
+# Optional: create or update an administrator
+ADMIN_EMAIL=owner@example.com
+ADMIN_PASSWORD=replace-with-a-strong-password
+
+# Optional: seed the three test accounts
+TEST_ACCOUNT_PASSWORD=replace-with-a-test-password
+```
+
+`DATABASE_URL` is required. `SESSION_SECRET` is required in production and defaults to a development-only value outside production.
+
+### Initialize and run
+
+```powershell
+npm run db:init
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+## Test Accounts
+
+Set `TEST_ACCOUNT_PASSWORD` before running `npm run db:init` to seed these accounts:
 
 | Role | Email |
 | --- | --- |
@@ -96,93 +115,70 @@ repository.
 | Moderator | `moderator@example.com` |
 | User | `user@example.com` |
 
-The existing configurable administrator setup uses `ADMIN_EMAIL` and
-`ADMIN_PASSWORD`. The test-account seed runs after that setup, so its
-`admin@example.com` account uses `TEST_ACCOUNT_PASSWORD`.
+All three accounts use the value of `TEST_ACCOUNT_PASSWORD`. The README intentionally does not contain or define that password.
 
-## Setup
+The initializer also supports `ADMIN_EMAIL` and `ADMIN_PASSWORD` for a configurable administrator account. If both administrator setup variables are present, that account is created or updated before the test accounts are seeded.
 
-1. Copy the environment configuration into `.env` and set `DATABASE_URL` and
-   `SESSION_SECRET`.
-2. Install dependencies with `npm install`.
-3. Initialize PostgreSQL with `npm run db:init`.
-4. Start the development server with `npm run dev`.
-5. Open <http://localhost:3000>.
+## Available Commands
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running `npm run db:init` to
-create or update the configurable administrator account. Set
-`TEST_ACCOUNT_PASSWORD` to a password of at least eight characters to seed the
-three test accounts. The application stores only bcrypt password hashes.
-After initialization, start the app and sign in at `/login` with each email in
-the table above and the value of `TEST_ACCOUNT_PASSWORD`.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server with Node watch mode |
+| `npm start` | Start the production server |
+| `npm run db:init` | Apply the schema and seed the database |
 
-## Requirements Checklist
+## Project Structure
 
-### Completed
+```text
+src/
+  db/          Database pool, schema, and initializer
+  middleware/  Authentication and validation middleware
+  models/      PostgreSQL data access
+  routes/      Express route handlers
+  views/       EJS templates and partials
+public/        Static styles and images
+docs/          Database ERD source and image
+```
 
-- [x] Database design with normalized, related PostgreSQL tables
-- [x] Appropriate foreign-key constraints, including `CASCADE` and `SET NULL`
-- [x] Express session authentication backed by PostgreSQL
-- [x] Bcrypt password hashing
-- [x] Admin, moderator, and standard-user roles
-- [x] Authentication and role-protected dashboard routes
-- [x] Secure, HTTP-only session cookie options
-- [x] Server-side rendering with EJS, layouts, and partials
-- [x] Dynamic project and dashboard routes
-- [x] Role-based project and contact-request management
-- [x] Admin management of projects and user roles
-- [x] Database-backed core content and user-generated comments
-- [x] Standard users can submit comments and contact requests
-- [x] Contact request workflow with received, in-progress, replied, and closed statuses
-- [x] Moderator response and status-management interface
-- [x] Standard-user dashboard for personal comments and contact requests
-- [x] Parameterized PostgreSQL queries
-- [x] Server-side form validation
-- [x] Centralized 404 and global error handlers
-- [x] ESM import/export syntax throughout
-- [x] PostgreSQL and environment-variable configuration for deployment
-- [x] Users can edit and delete their own blog comments
-- [x] Users can like and unlike blog comments
-- [x] Initialize the Render database and verify the live app displays its
-  seeded project and blog data; the deployed URL is listed above.
-- [x] Configure Express to trust Render's proxy in production so secure session
-  cookies work.
-- [x] Seed admin, moderator, and standard-user test accounts using a password
-- [x] Move blog SQL out of `src/routes/blog.js` into `src/models/blog.js` and
-  use `requireAuth` for authenticated comment routes.
-- [x] Add an admin/moderator comment-removal route enforced with
-  `requireRole('admin', 'moderator')` and show the control only to authorized
-  staff.
-- [x] Remove the legacy `DROP TABLE IF EXISTS project_comments` statement from
-  `src/db/schema.sql`, then export the updated seven-table ERD from pgAdmin as
-  `docs/erd.png` and update this README's ERD link.
+## Contact Requests
 
-### Must fix to pass
+Every contact request starts in the `received` state. Administrators and moderators can move it to `in_progress`, `replied`, or `closed` and attach a response.
 
-The following items remain from the feedback, based on the current code and
-README:
-- [x] 1. Add contact-request status history, record creation and each staff update,
-  and add a request detail page with a server-side owner/staff access check.
-- [ ] 2. Reach at least 15 substantial non-merge commits, with each feedback fix
-  committed separately and described clearly.
+The database records both request creation and every staff update in `contact_request_history`. Users can view their own request details, while staff can view all requests. Ownership and staff access are checked server-side.
+
+## Deployment
+
+The live application is deployed on Render at <https://willtorman-portfolio.onrender.com>.
+
+Configure these environment variables in the Render web service:
+
+- `DATABASE_URL`
+- `SESSION_SECRET`
+- `NODE_ENV=production`
+- Optional: `ADMIN_EMAIL`
+- Optional: `ADMIN_PASSWORD`
+- Optional: `TEST_ACCOUNT_PASSWORD`
+
+Render must provide the PostgreSQL database selected by `DATABASE_URL`. Running `npm run db:init` against a local database does not initialize the Render database. To initialize or seed the deployment database, run the command from the web service's Render Shell after configuring `DATABASE_URL`.
+
+The application trusts one proxy in production and enables secure session cookies.
+
+## Validation and Security
+
+- PostgreSQL uses parameterized queries
+- Passwords are stored only as bcrypt hashes
+- Session cookies are HTTP-only and use `sameSite=lax`
+- Registration and login require valid credentials
+- Article, comment, project, role, and contact fields are validated server-side
+- Blog content is escaped when rendered
+- Comment updates and deletes are restricted to the original author
+- Staff comment moderation requires an administrator or moderator role
 
 ## Known Limitations
 
-- There is no password reset, email verification, or email notification
-  workflow.
-- Contact requests are stored in PostgreSQL; submitting one does not send an
-  email automatically.
-- The application does not currently include automated unit or integration
-  tests.
-- Contact-request status and response history is recorded for request creation
-  and every staff update.
-- Blog SQL currently lives in the route module, and staff do not yet have a
-  comment-moderation control.
-- Production session cookies still need proxy-trust configuration before
-  deployment behind Render.
-- Forms do not yet include CSRF tokens. Other optional improvements from the
-  feedback include project-URL validation, dashboard operational data,
-  separate staff and personal request lists, improved project-form errors,
-  blog-article editing/deletion, and dependency/lockfile housekeeping.
-- `connect-pg-simple` may create its own session table when the server starts;
-  that table is not one of the six application tables listed above.
+- There is no password-reset, email-verification, or email-notification workflow
+- Contact submission stores messages in PostgreSQL; it does not send email
+- The project does not currently include automated unit or integration tests
+- Forms do not include CSRF tokens
+- Project URLs are not separately validated before storage
+- Article editing/deletion and broader dashboard operational reports are not implemented
