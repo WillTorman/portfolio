@@ -12,7 +12,8 @@ const projectValidation = [
   body('title').trim().isLength({ min: 2, max: 150 }),
   body('summary').trim().isLength({ min: 10, max: 500 }),
   body('description').trim().isLength({ min: 10 }),
-  body('technology').trim().notEmpty()
+  body('technology').trim().notEmpty(),
+  body('projectUrl').trim().optional({ checkFalsy: true }).isURL()
 ];
 
 function slugifyProjectTitle(title) {
