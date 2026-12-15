@@ -131,10 +131,12 @@ The initializer also supports `ADMIN_EMAIL` and `ADMIN_PASSWORD` for a configura
 
 ```text
 src/
+  controllers/ HTTP request handlers and model coordination
   db/          Database pool, schema, and initializer
   middleware/  Authentication and validation middleware
   models/      PostgreSQL data access
-  routes/      Express route handlers
+  routes/      URL mapping, validation, and access middleware
+  utils/       Shared application utilities
   views/       EJS templates and partials
 public/        Static styles and images
 docs/          Database ERD source and image
