@@ -60,7 +60,7 @@ Running [`src/db/init.js`](src/db/init.js) applies the schema and:
 | --- | --- |
 | **User** | View projects and articles, submit contact requests, post comments, like comments, and manage their own comments and dashboard activity |
 | **Moderator** | Use all user capabilities, view all contact requests, update request statuses and responses, and remove comments |
-| **Admin** | Use all moderator capabilities, publish articles, create/edit/delete projects, manage user roles, and view all users and projects |
+| **Admin** | Use all moderator capabilities, publish articles, create/edit/delete projects, manage user roles and delete user accounts, and view all users and projects |
 
 New registrations receive the `user` role. Only administrators can change roles.
 
