@@ -1,6 +1,10 @@
 import { validationResult } from 'express-validator';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as contactRequests from '../models/contactRequests.js';
 import * as projectModel from '../models/projects.js';
+
+const resumePath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs/William-Torman-SWE-Resume.pdf');
 
 export async function home(req, res, next) {
   try {
@@ -9,6 +13,16 @@ export async function home(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+export function resume(req, res) {
+  res.render('resume', { title: 'Resume | William Torman' });
+}
+
+export function resumePdf(req, res, next) {
+  res.sendFile(resumePath, error => {
+    if (error) next(error);
+  });
 }
 
 export async function projects(req, res, next) {
