@@ -6,6 +6,8 @@ import * as publicController from '../controllers/publicController.js';
 const router = Router();
 
 router.get('/', publicController.home);
+router.get('/resume', publicController.resume);
+router.get('/resume.pdf', publicController.resumePdf);
 router.get('/projects', publicController.projects);
 router.get('/projects/:slug', publicController.showProject);
 router.get('/contact', publicController.contactForm);
